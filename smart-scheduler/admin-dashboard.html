@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Scheduler - Admin Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+          <i class="fas fa-user-shield me-2"></i>Smart Scheduler - Admin
+        </a>
+        <div class="d-flex align-items-center">
+          <span class="badge bg-danger me-3">
+            <i class="fas fa-crown me-1"></i><span id="adminEmail">Admin</span>
+          </span>
+          <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+            <i class="fas fa-sign-out-alt me-1"></i>Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mt-4">
+      <div class="row mb-4">
+        <div class="col-md-12">
+          <div
+            class="card bg-gradient text-white"
+            style="
+              background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            "
+          >
+            <div class="card-body">
+              <h2 class="mb-0">
+                <i class="fas fa-cogs me-2"></i>Administrator Dashboard
+              </h2>
+              <p class="mb-0 mt-2">
+                <i class="fas fa-info-circle me-2"></i>Manage schedules, users,
+                and system settings
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Left Column - Schedule Management -->
+        <div class="col-md-6 mb-4">
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-plus-circle me-2"></i>Add Class Schedule
+              </h5>
+            </div>
+            <div class="card-body">
+              <form id="addScheduleForm">
+                <div class="mb-3">
+                  <label for="batchId" class="form-label">
+                    <i class="fas fa-users me-2"></i>Batch ID
+                  </label>
+                  <select class="form-select" id="batchId" required>
+                    <option value="1">Batch 1</option>
+                    <option value="2">Batch 2</option>
+                    <option value="3">Batch 3</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label for="teacher" class="form-label">
+                    <i class="fas fa-chalkboard-teacher me-2"></i>Teacher Name
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="teacher"
+                    placeholder="Dr. John Smith"
+                    required
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="subject" class="form-label">
+                    <i class="fas fa-book me-2"></i>Subject
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="subject"
+                    placeholder="Web Development"
+                    required
+                  />
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="date" class="form-label">
+                      <i class="fas fa-calendar me-2"></i>Date
+                    </label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      id="date"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="time" class="form-label">
+                      <i class="fas fa-clock me-2"></i>Time
+                    </label>
+                    <input
+                      type="time"
+                      class="form-control"
+                      id="time"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 btn-lg">
+                  <i class="fas fa-plus me-2"></i>Add Schedule
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div
+              class="card-header d-flex justify-content-between align-items-center"
+            >
+              <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i><span id="scheduleTitle">Class Schedule</span>
+              </h5>
+              <button
+                class="btn btn-sm btn-primary"
+                onclick="showTodaySchedules()"
+              >
+                <i class="fas fa-sync-alt me-1"></i>Today
+              </button>
+            </div>
+            <div class="card-body">
+              <ul id="schedulesList" class="list-group list-group-flush">
+                <li class="list-group-item text-center">
+                  <div class="spinner"></div>
+                  <p class="mt-3 text-muted">Loading schedules...</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column - Email Management -->
+        <div class="col-md-6 mb-4">
+          <!-- Calendar View -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-calendar-alt me-2"></i>Schedule Calendar
+              </h5>
+            </div>
+            <div class="card-body">
+              <div id="calendar"></div>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-envelope-open-text me-2"></i>Add Authorized
+                Email
+              </h5>
+            </div>
+            <div class="card-body">
+              <form id="addEmailForm">
+                <div class="mb-3">
+                  <label for="newEmail" class="form-label">
+                    <i class="fas fa-at me-2"></i>Email Address
+                  </label>
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="newEmail"
+                    placeholder="user@university.edu"
+                    required
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="newRole" class="form-label">
+                    <i class="fas fa-user-tag me-2"></i>Role
+                  </label>
+                  <select class="form-select" id="newRole" required>
+                    <option value="student">Student</option>
+                    <option value="cr">Class Representative (CR)</option>
+                    <option value="faculty">Faculty</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 btn-lg">
+                  <i class="fas fa-check me-2"></i>Authorize Email
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-trash-alt me-2"></i>Remove Authorized Email
+              </h5>
+            </div>
+            <div class="card-body">
+              <form id="removeEmailForm">
+                <div class="mb-3">
+                  <label for="removeEmail" class="form-label">
+                    <i class="fas fa-at me-2"></i>Email to Remove
+                  </label>
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="removeEmail"
+                    placeholder="user@university.edu"
+                    required
+                  />
+                </div>
+
+                <button type="submit" class="btn btn-danger w-100 btn-lg">
+                  <i class="fas fa-ban me-2"></i>Remove Authorization
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div
+              class="card-header d-flex justify-content-between align-items-center"
+            >
+              <h5 class="mb-0">
+                <i class="fas fa-envelope-circle-check me-2"></i>Authorized
+                Emails
+              </h5>
+              <button
+                class="btn btn-sm btn-primary"
+                onclick="loadValidEmails()"
+              >
+                <i class="fas fa-sync-alt me-1"></i>Today
+              </button>
+            </div>
+            <div class="card-body">
+              <ul id="validEmailsList" class="list-group list-group-flush">
+                <li class="list-group-item text-center">
+                  <div class="spinner"></div>
+                  <p class="mt-3 text-muted">Loading authorized emails...</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Schedule Modal -->
+    <div id="editModal" class="modal fade" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="fas fa-edit me-2"></i>Edit Schedule
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="editScheduleForm">
+              <input type="hidden" id="editScheduleId" />
+
+              <div class="mb-3">
+                <label for="editTeacher" class="form-label">
+                  <i class="fas fa-chalkboard-teacher me-2"></i>Teacher
+                </label>
+                <input type="text" class="form-control" id="editTeacher" required />
+              </div>
+
+              <div class="mb-3">
+                <label for="editDate" class="form-label">
+                  <i class="fas fa-calendar me-2"></i>Date
+                </label>
+                <input type="date" class="form-control" id="editDate" required />
+              </div>
+
+              <div class="mb-3">
+                <label for="editTime" class="form-label">
+                  <i class="fas fa-clock me-2"></i>Time
+                </label>
+                <input type="time" class="form-control" id="editTime" required />
+              </div>
+
+              <div class="mb-3">
+                <label for="editSubject" class="form-label">
+                  <i class="fas fa-book me-2"></i>Subject
+                </label>
+                <input type="text" class="form-control" id="editSubject" required />
+              </div>
+
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save me-2"></i>Update Schedule
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  <i class="fas fa-times me-2"></i>Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+    <script src="calendar.js"></script>
+    <script>
+      let allSchedules = [];
+      let currentSelectedDate = null;
+
+      window.onload = function () {
+        const user = JSON.parse(localStorage.getItem("currentUser"));
+
+        // Debug logging
+        console.log("Admin dashboard - Current user:", user);
+
+        if (!user) {
+          alert("Please login first.");
+          window.location.href = "index.html";
+          return;
+        }
+
+        if (user.role !== "admin") {
+          alert(
+            "Access denied. Admin privileges required. Your role: " + user.role
+          );
+          window.location.href = "index.html";
+          return;
+        }
+
+        // Display admin email
+        document.getElementById("adminEmail").textContent = user.email;
+
+        // Set default date to today
+        document.getElementById("date").valueAsDate = new Date();
+
+        // Load data
+        loadSchedulesWithCalendar(1);
+        loadValidEmails();
+      };
+
+      function showTodaySchedules() {
+        currentSelectedDate = getTodayDateString();
+        loadSchedulesWithCalendar(1);
+      }
+
+      function getTodayDateString() {
+        if (typeof formatDateLocal === "function") {
+          return formatDateLocal(new Date());
+        }
+        return new Date().toISOString().split("T")[0];
+      }
+
+      async function loadSchedulesWithCalendar(batchId) {
+        try {
+          const response = await fetch(
+            `http://localhost/smart-scheduler/schedules.php?batchId=${batchId}`,
+            {
+              credentials: "include",
+            }
+          );
+          allSchedules = await response.json();
+
+          const focusDate = currentSelectedDate || getTodayDateString();
+          if (!currentSelectedDate) {
+            currentSelectedDate = focusDate;
+          }
+
+          const filteredSchedules = allSchedules.filter(
+            (s) => s.date === focusDate
+          );
+
+          displayAdminSchedules(filteredSchedules, focusDate);
+          renderCalendarWithSchedules("calendar", allSchedules);
+        } catch (err) {
+          console.error("Load error:", err);
+        }
+      }
+
+      function displayAdminSchedules(schedules, selectedDate = null) {
+        const list = document.getElementById("schedulesList");
+        const titleEl = document.getElementById("scheduleTitle");
+
+        if (titleEl) {
+          const displayDate = selectedDate || getTodayDateString();
+          titleEl.textContent = `Class Schedule of ${displayDate}`;
+        }
+
+        if (!list) return;
+
+        if (schedules.length === 0) {
+          list.innerHTML =
+            '<li class="list-group-item text-center text-muted"><i class="fas fa-info-circle me-2"></i>No schedules available.</li>';
+          return;
+        }
+
+        list.innerHTML = schedules
+          .map(
+            (s) => `
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <i class="fas fa-clock me-2 text-primary"></i>
+              <strong>${s.time}</strong> - ${s.subject}
+              <br>
+              <small class="text-muted">
+                <i class="fas fa-user me-1"></i>${s.teacher} | 
+                <i class="fas fa-calendar me-1"></i>${s.date}
+                ${
+                  s.isConfirmed
+                    ? '<span class="badge bg-success ms-2">Confirmed</span>'
+                    : '<span class="badge bg-warning text-dark ms-2">Pending</span>'
+                }
+              </small>
+            </div>
+            <button class="btn btn-sm btn-warning" onclick="openEditModal(${
+              s.scheduleId
+            }, '${s.teacher}', '${s.date}', '${s.time}', '${s.subject}')">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+          </li>
+        `
+          )
+          .join("");
+      }
+
+      function filterSchedulesByDate(dateStr) {
+        currentSelectedDate = dateStr;
+        const filtered = allSchedules.filter((s) => s.date === dateStr);
+        displayAdminSchedules(filtered, dateStr);
+      }
+    </script>
+  </body>
+</html>

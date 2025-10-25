@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Scheduler - Student Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+          <i class="fas fa-calendar-alt me-2"></i>Smart Scheduler
+        </a>
+        <div class="d-flex align-items-center">
+          <select
+            id="batchSelect"
+            class="form-select me-3"
+            onchange="switchBatch()"
+            style="width: auto"
+          >
+            <option value="1" selected>Batch 1</option>
+            <option value="2">Batch 2</option>
+            <option value="3">Batch 3</option>
+          </select>
+          <span class="badge bg-primary me-3" id="userInfo">
+            <i class="fas fa-user me-1"></i><span id="userName">Student</span>
+          </span>
+          <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+            <i class="fas fa-sign-out-alt me-1"></i>Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mt-4">
+      <div class="row mb-4">
+        <div class="col-md-12">
+          <div
+            class="card bg-gradient text-white"
+            style="
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            "
+          >
+            <div class="card-body">
+              <h2 class="mb-0">
+                <i class="fas fa-graduation-cap me-2"></i>Student Dashboard
+              </h2>
+              <p class="mb-0 mt-2">
+                <i class="fas fa-info-circle me-2"></i>View and manage your
+                class schedules
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Calendar Section -->
+        <div class="col-md-5 mb-4">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-calendar-alt me-2"></i>Calendar
+              </h5>
+            </div>
+            <div class="card-body">
+              <div id="calendar"></div>
+            </div>
+          </div>
+
+          <!-- Add Class Section (CR Only) -->
+          <div class="card mt-4" id="addClassSection" style="display: none">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-plus-circle me-2"></i>Add Class Schedule
+              </h5>
+            </div>
+            <div class="card-body">
+              <form id="crAddScheduleForm">
+                <div class="mb-3">
+                  <label for="crTeacher" class="form-label">
+                    <i class="fas fa-chalkboard-teacher me-2"></i>Teacher Name
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="crTeacher"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="crSubject" class="form-label">
+                    <i class="fas fa-book me-2"></i>Subject
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="crSubject"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="crDate" class="form-label">
+                    <i class="fas fa-calendar me-2"></i>Date
+                  </label>
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="crDate"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="crTime" class="form-label">
+                    <i class="fas fa-clock me-2"></i>Time
+                  </label>
+                  <input
+                    type="time"
+                    class="form-control"
+                    id="crTime"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn btn-success w-100">
+                  <i class="fas fa-plus me-2"></i>Add Class
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schedule List Section -->
+        <div class="col-md-7 mb-4">
+          <div class="card">
+            <div
+              class="card-header d-flex justify-content-between align-items-center"
+            >
+              <h5 class="mb-0">
+                <i class="fas fa-clock me-2"></i
+                ><span id="scheduleTitle">Upcoming Classes</span>
+              </h5>
+              <button class="btn btn-sm btn-primary" onclick="switchBatch()">
+                Today
+              </button>
+            </div>
+            <div class="card-body">
+              <ul id="scheduleList" class="list-group list-group-flush">
+                <li class="list-group-item text-center">
+                  <div class="spinner"></div>
+                  <p class="mt-3 text-muted">Loading schedules...</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal fade" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="fas fa-edit me-2"></i>Edit Schedule
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="editScheduleForm">
+              <input type="hidden" id="editScheduleId" />
+
+              <div class="mb-3">
+                <label for="editTeacher" class="form-label">
+                  <i class="fas fa-chalkboard-teacher me-2"></i>Teacher
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editTeacher"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="editDate" class="form-label">
+                  <i class="fas fa-calendar me-2"></i>Date
+                </label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="editDate"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="editTime" class="form-label">
+                  <i class="fas fa-clock me-2"></i>Time
+                </label>
+                <input
+                  type="time"
+                  class="form-control"
+                  id="editTime"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="editSubject" class="form-label">
+                  <i class="fas fa-book me-2"></i>Subject
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editSubject"
+                  required
+                />
+              </div>
+
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save me-2"></i>Update Schedule
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-bs-dismiss="modal"
+                >
+                  <i class="fas fa-times me-2"></i>Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+    <script src="calendar.js"></script>
+    <script>
+      let allSchedules = [];
+      let currentStudentUser = null;
+      let currentSelectedDate = null;
+
+      function formatDateLocal(dateObj) {
+        const year = dateObj.getFullYear();
+        const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const day = String(dateObj.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      window.onload = function () {
+        // Enhanced debug logging
+        console.log("=== STUDENT DASHBOARD DEBUG ===");
+        console.log("Raw localStorage:", localStorage.getItem("currentUser"));
+
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+        console.log("Parsed user object:", user);
+        console.log("User role:", user?.role);
+        console.log("Role type:", typeof user?.role);
+        console.log("Role length:", user?.role?.length);
+        console.log("Has user:", !!user);
+
+        if (!user) {
+          console.error("ERROR: No user found in localStorage");
+          alert("Please login first.");
+          window.location.href = "index.html";
+          return;
+        }
+
+        currentStudentUser = user;
+
+        // Convert role to string and trim (in case it's stored as number or has whitespace)
+        const userRole = String(user.role).toLowerCase().trim();
+        console.log("Normalized role:", userRole);
+
+        // Allow student and cr roles
+        const allowedRoles = ["student", "cr"];
+        console.log("Allowed roles:", allowedRoles);
+        console.log(
+          "Role check - includes student:",
+          allowedRoles.includes("student")
+        );
+        console.log(
+          "Role check - userRole === 'student':",
+          userRole === "student"
+        );
+        console.log("Role check - userRole === 'cr':", userRole === "cr");
+        console.log(
+          "Role check - allowedRoles.includes(userRole):",
+          allowedRoles.includes(userRole)
+        );
+
+        // Special check for corrupted data
+        if (
+          userRole === "0" ||
+          userRole === "null" ||
+          userRole === "undefined"
+        ) {
+          console.error("ERROR: Corrupted role data detected:", userRole);
+          alert(
+            "Your account has corrupted role data.\n\n" +
+              "Current role: '" +
+              user.role +
+              "'\n\n" +
+              "Please:\n" +
+              "1. Clear your browser data\n" +
+              "2. Re-register your account\n" +
+              "3. Or contact administrator"
+          );
+          localStorage.clear();
+          window.location.href = "index.html";
+          return;
+        }
+
+        if (!allowedRoles.includes(userRole)) {
+          console.error("ERROR: Role not allowed. User role:", userRole);
+          alert(
+            "Access denied. This dashboard is for students only.\n\n" +
+              "Your role: '" +
+              user.role +
+              "' (normalized: '" +
+              userRole +
+              "')\n" +
+              "Allowed roles: " +
+              allowedRoles.join(", ") +
+              "\n\n" +
+              "Check browser console (F12) for details."
+          );
+          window.location.href = "index.html";
+          return;
+        }
+
+        console.log("✓ Access granted! Role check passed.");
+
+        // Display user info
+        document.getElementById("userName").textContent = user.email;
+        if (user.isCR) {
+          document.getElementById("userInfo").classList.remove("bg-primary");
+          document.getElementById("userInfo").classList.add("bg-success");
+          document.getElementById("userInfo").innerHTML =
+            '<i class="fas fa-user-tie me-1"></i>' + user.email + " (CR)";
+
+          // Show add class section for CR
+          document.getElementById("addClassSection").style.display = "block";
+        }
+
+        // Load schedules and calendar
+        loadSchedulesWithCalendar(user.batchId);
+
+        // Setup batch selector
+        document.getElementById("batchSelect").value = user.batchId;
+
+        // Setup CR add schedule form
+        const crForm = document.getElementById("crAddScheduleForm");
+        if (crForm) {
+          crForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            await addCRSchedule(user.batchId);
+          });
+        }
+      };
+
+      async function addCRSchedule(batchId) {
+        const formData = {
+          batchId: batchId,
+          teacher: document.getElementById("crTeacher").value,
+          subject: document.getElementById("crSubject").value,
+          date: document.getElementById("crDate").value,
+          time: document.getElementById("crTime").value,
+        };
+
+        try {
+          const response = await fetch(
+            "http://localhost/smart-scheduler/add_schedule.php",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(formData),
+              credentials: "include",
+            }
+          );
+          const data = await response.json();
+
+          if (data.msg === "Schedule added") {
+            showSuccessNotification("Class added successfully!");
+            document.getElementById("crAddScheduleForm").reset();
+            loadSchedulesWithCalendar(batchId);
+          } else {
+            showErrorNotification(data.msg);
+          }
+        } catch (err) {
+          console.error("Add schedule error:", err);
+          showErrorNotification("Failed to add class");
+        }
+      }
+
+      async function loadSchedulesWithCalendar(batchId) {
+        try {
+          const response = await fetch(
+            `http://localhost/smart-scheduler/schedules.php?batchId=${batchId}`,
+            {
+              credentials: "include",
+            }
+          );
+          allSchedules = await response.json();
+
+          const focusDate =
+            currentSelectedDate || formatDateLocal(new Date());
+          if (!currentSelectedDate) {
+            currentSelectedDate = focusDate;
+          }
+
+          const filteredSchedules = allSchedules.filter(
+            (s) => s.date === focusDate
+          );
+
+          displaySchedules(filteredSchedules, focusDate);
+
+          // Render calendar with schedules
+          renderCalendarWithSchedules("calendar", allSchedules);
+        } catch (err) {
+          console.error("Load error:", err);
+        }
+      }
+
+      function displaySchedules(schedules, selectedDate = null) {
+        const list = document.getElementById("scheduleList");
+        const titleEl = document.getElementById("scheduleTitle");
+
+  const today = formatDateLocal(new Date());
+        const displayDate = selectedDate || today;
+        titleEl.textContent = `Class Schedule of ${displayDate}`;
+
+        if (!list) return;
+
+        if (schedules.length === 0) {
+          list.innerHTML =
+            '<li class="list-group-item text-center text-muted"><i class="fas fa-info-circle me-2"></i>No classes scheduled.</li>';
+          return;
+        }
+
+        const canEdit = !!Number(currentStudentUser?.isCR);
+
+        list.innerHTML = schedules
+          .map((s) => {
+            const statusBadge = s.isConfirmed
+              ? '<span class="badge bg-success ms-2">Confirmed</span>'
+              : '<span class="badge bg-warning text-dark ms-2">Pending</span>';
+            const liClass = canEdit
+              ? "list-group-item d-flex justify-content-between align-items-center"
+              : "list-group-item d-flex align-items-center";
+            const editButton = canEdit
+              ? `<button class="btn btn-sm btn-warning" onclick="openEditModal(${s.scheduleId}, '${s.teacher}', '${s.date}', '${s.time}', '${s.subject}')">
+                  <i class="fas fa-edit"></i> Edit
+                </button>`
+              : "";
+
+            return `
+          <li class="${liClass}">
+            <div>
+              <i class="fas fa-clock me-2 text-primary"></i>
+              <strong>${s.time}</strong> - ${s.subject}
+              <br>
+              <small class="text-muted">
+                <i class="fas fa-user me-1"></i>${s.teacher} | 
+                <i class="fas fa-calendar me-1"></i>${s.date}
+                ${statusBadge}
+              </small>
+            </div>
+            ${editButton}
+          </li>
+        `;
+          })
+          .join("");
+      }
+
+      function filterSchedulesByDate(dateStr) {
+        currentSelectedDate = dateStr;
+        const filtered = allSchedules.filter((s) => s.date === dateStr);
+        displaySchedules(filtered, dateStr);
+      }
+
+      function switchBatch() {
+        const batchId = document.getElementById("batchSelect").value;
+        if (batchId) {
+          currentSelectedDate = null;
+          loadSchedulesWithCalendar(batchId);
+        }
+      }
+    </script>
+  </body>
+</html>
